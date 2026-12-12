@@ -105,7 +105,7 @@
 
     <div class="dato-resumen">
       <span class="dato-titulo">Créditos totales</span>
-      <span id="creditos-totales">388</span>
+      <span id="creditos-totales">0</span>
     </div>
   </section>
 
@@ -131,139 +131,12 @@
     </p>
 
     <p>
-      Plan de estudios de 388 SCT
+      Plan de estudios de Medicina
     </p>
   </footer>
 
   <!-- Código principal de la malla -->
   <script src="script.js"></script>
 
-  <!-- Cálculo del promedio -->
-  <script>
-    /**
-     * Calcula el promedio de las asignaturas aprobadas que tengan
-     * una nota válida entre 1,0 y 7,0.
-     */
-    function calcularPromedioGeneral() {
-      const notasMostradas = document.querySelectorAll(
-        ".asignatura.completado .nota-mostrada"
-      );
-
-      const notasValidas = [];
-
-      notasMostradas.forEach((elemento) => {
-        const texto = elemento.textContent
-          .replace(",", ".")
-          .replace("Nota:", "")
-          .trim();
-
-        const nota = Number.parseFloat(texto);
-
-        if (
-          Number.isFinite(nota) &&
-          nota >= 1 &&
-          nota <= 7
-        ) {
-          notasValidas.push(nota);
-        }
-      });
-
-      const promedio =
-        notasValidas.length > 0
-          ? (
-              notasValidas.reduce(
-                (acumulado, nota) => acumulado + nota,
-                0
-              ) / notasValidas.length
-            ).toFixed(2)
-          : "—";
-
-      const promedioElemento = document.querySelector(
-        "#promedio-general span"
-      );
-
-      if (promedioElemento) {
-        promedioElemento.textContent = promedio;
-      }
-    }
-
-    /**
-     * Actualiza los contadores visibles usando los elementos
-     * que script.js ya generó.
-     */
-    function actualizarResumenAcademico() {
-      const aprobadas = document.querySelectorAll(
-        ".asignatura.completado"
-      );
-
-      const cursando = document.querySelectorAll(
-        ".asignatura.cursando"
-      );
-
-      const contadorAprobadas = document.getElementById(
-        "ramos-aprobados"
-      );
-
-      const contadorCursando = document.getElementById(
-        "ramos-cursando"
-      );
-
-      if (contadorAprobadas) {
-        contadorAprobadas.textContent = aprobadas.length;
-      }
-
-      if (contadorCursando) {
-        contadorCursando.textContent = cursando.length;
-      }
-
-      let creditosAprobados = 0;
-
-      aprobadas.forEach((asignatura) => {
-        const creditos = Number.parseFloat(
-          asignatura.dataset.creditos
-        );
-
-        if (Number.isFinite(creditos)) {
-          creditosAprobados += creditos;
-        }
-      });
-
-      const creditosElemento = document.getElementById(
-        "creditos-aprobados"
-      );
-
-      if (creditosElemento) {
-        creditosElemento.textContent = creditosAprobados;
-      }
-    }
-
-    /**
-     * Actualiza los cálculos después de cualquier interacción
-     * con una asignatura o nota.
-     */
-    function actualizarInformacionGeneral() {
-      calcularPromedioGeneral();
-      actualizarResumenAcademico();
-    }
-
-    document.addEventListener("DOMContentLoaded", () => {
-      setTimeout(actualizarInformacionGeneral, 300);
-    });
-
-    document.addEventListener("input", (evento) => {
-      if (evento.target.classList.contains("nota")) {
-        setTimeout(actualizarInformacionGeneral, 100);
-      }
-    });
-
-    document.addEventListener("click", (evento) => {
-      if (
-        evento.target.closest(".asignatura") ||
-        evento.target.closest("#reset-btn")
-      ) {
-        setTimeout(actualizarInformacionGeneral, 100);
-      }
-    });
-  </script>
-
 </body>
+</html>

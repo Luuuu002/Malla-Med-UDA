@@ -24,11 +24,19 @@ fetch('data.json')
   });
 
 function cargarEstadosGuardados() {
-  const guardado = localStorage.getItem("estadoMalla");
+  try {
+    const guardado = localStorage.getItem("estadoMalla");
+    estados = guardado ? JSON.parse(guardado) : {};
+  } catch (error) {
+    console.warn("No se pudo leer el progreso guardado.", error);
+    estados = {};
+  }
 
-  if (guardado) {
-    estados = JSON.parse(guardado);
-  } else {
+  if (!estados || typeof estados !== "object" || Array.isArray(estados)) {
+    estados = {};
+  }
+
+  if (Object.keys(estados).length === 0) {
     asignaturas.forEach(a => {
       estados[a.id] = { completado: false, nota: "" };
     });
@@ -130,7 +138,7 @@ function renderMalla() {
           } else if (bloqueado) {
             claseAsignatura += " bloqueado";
           } else {
-            claseAsignatura += " cursando";
+            claseAsignatura += " disponible";
           }
 
           const esMedInterna =
@@ -234,6 +242,11 @@ function renderMalla() {
               estados[a.id].nota = valor;
               guardarEstado();
             };
+
+            inputNota.oninput = (ev) => {
+              estados[a.id].nota = ev.target.value.trim().replace(",", ".");
+              guardarEstado();
+            };
           }
 
           if (bloqueado) {
@@ -284,6 +297,43 @@ function actualizarAvance() {
     a => estados[a.id]?.completado
   ).length;
 
+  const contadorAprobadas = document.getElementById("ramos-aprobados");
+  const contadorCursando = document.getElementById("ramos-cursando");
+  const creditosAprobadosElemento =
+    document.getElementById("creditos-aprobados");
+  const creditosTotalesElemento =
+    document.getElementById("creditos-totales");
+
+  if (contadorAprobadas) {
+    contadorAprobadas.textContent = completados;
+  }
+
+  if (contadorCursando) {
+    contadorCursando.textContent = document.querySelectorAll(
+      ".asignatura.cursando"
+    ).length;
+  }
+
+  const aprobadas = asignaturas.filter(
+    a => estados[a.id]?.completado
+  );
+  const creditosAprobados = aprobadas.reduce(
+    (sum, a) => sum + (Number(a.creditos) || 0),
+    0
+  );
+  const creditosTotales = asignaturas.reduce(
+    (sum, a) => sum + (Number(a.creditos) || 0),
+    0
+  );
+
+  if (creditosAprobadosElemento) {
+    creditosAprobadosElemento.textContent = creditosAprobados;
+  }
+
+  if (creditosTotalesElemento) {
+    creditosTotalesElemento.textContent = creditosTotales;
+  }
+
   const porcentaje = total
     ? Math.round((completados / total) * 100)
     : 0;
@@ -293,6 +343,10 @@ function actualizarAvance() {
 
   if (progreso) {
     progreso.style.width = `${porcentaje}%`;
+    const barra = progreso.parentElement;
+    if (barra) {
+      barra.setAttribute("aria-valuenow", String(porcentaje));
+    }
   }
 
   if (porcentajeTexto) {

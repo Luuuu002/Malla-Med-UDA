@@ -226,6 +226,13 @@ h2, h3 {
   color: #00384d;
 }
 
+/* Disponible = celeste claro */
+.asignatura.disponible {
+  background-color: #eefaff;
+  border-color: #7cc6f4;
+  color: #00384d;
+}
+
 /* Bloqueado = morado */
 .asignatura.bloqueado {
   background-color: #e3d6f8;
