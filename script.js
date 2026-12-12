@@ -69,32 +69,11 @@ function renderMalla() {
     semestres[a.semestre].push(a);
   });
 
-  // Los semestres 11 a 14 corresponden a los internados
-  // y se muestran como una sola columna final.
-  const asignaturasInternado = [];
-  [11, 12, 13, 14].forEach(semestreInternado => {
-    asignaturasInternado.push(...(semestres[semestreInternado] || []));
-    delete semestres[semestreInternado];
-  });
-
-  if (asignaturasInternado.length > 0) {
-    semestres[11] = asignaturasInternado;
-  }
-
   const años = {};
 
   Object.keys(semestres).forEach(semStr => {
     const sem = parseInt(semStr, 10);
-
-    // La UDA tiene 10 semestres lectivos y los internados
-    // de los semestres 11 al 14 agrupados en el sexto año.
-    let año;
-
-    if (sem <= 10) {
-      año = Math.ceil(sem / 2);
-    } else {
-      año = 6;
-    }
+    const año = Math.ceil(sem / 2);
 
     if (!años[año]) {
       años[año] = [];
@@ -103,7 +82,7 @@ function renderMalla() {
     años[año].push({
       semestre: sem,
       asignaturas: semestres[sem],
-      nombre: sem === 11 ? "Semestres 11-14" : `Semestre ${sem}`
+      nombre: `Semestre ${sem}`
     });
   });
 
