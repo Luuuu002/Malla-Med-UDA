@@ -3,11 +3,24 @@ let estados = {};
 
 // Cargar datos desde data.json
 fetch('data.json')
-  .then(res => res.json())
+  .then(res => {
+    if (!res.ok) {
+      throw new Error(`No se pudo cargar data.json (${res.status})`);
+    }
+    return res.json();
+  })
   .then(data => {
     asignaturas = data.asignaturas;
     cargarEstadosGuardados();
     renderMalla();
+  })
+  .catch(error => {
+    console.error(error);
+    const container = document.getElementById("malla-container");
+    if (container) {
+      container.innerHTML =
+        '<p id="mensaje-error">No se pudo cargar la malla curricular.</p>';
+    }
   });
 
 function cargarEstadosGuardados() {
@@ -48,54 +61,54 @@ function renderMalla() {
     semestres[a.semestre].push(a);
   });
 
-  const aÃ±os = {};
+  const años = {};
 
   Object.keys(semestres).forEach(semStr => {
     const sem = parseInt(semStr, 10);
 
     // La UDA tiene 10 semestres lectivos y los internados
-    // de los semestres 11 al 14 agrupados en el sexto aÃ±o.
-    let aÃ±o;
+    // de los semestres 11 al 14 agrupados en el sexto año.
+    let año;
 
     if (sem <= 10) {
-      aÃ±o = Math.ceil(sem / 2);
+      año = Math.ceil(sem / 2);
     } else {
-      aÃ±o = 6;
+      año = 6;
     }
 
-    if (!aÃ±os[aÃ±o]) {
-      aÃ±os[aÃ±o] = [];
+    if (!años[año]) {
+      años[año] = [];
     }
 
-    aÃ±os[aÃ±o].push({
+    años[año].push({
       semestre: sem,
       asignaturas: semestres[sem],
       nombre: `Semestre ${sem}`
     });
   });
 
-  const aÃ±osOrdenados = Object.keys(aÃ±os)
+  const añosOrdenados = Object.keys(años)
     .map(n => parseInt(n, 10))
     .sort((a, b) => a - b);
 
-  const divAÃ±osContenedor = document.createElement("div");
-  divAÃ±osContenedor.style.display = "flex";
-  divAÃ±osContenedor.style.gap = "2mm";
-  divAÃ±osContenedor.style.overflowX = "auto";
+  const divAñosContenedor = document.createElement("div");
+  divAñosContenedor.style.display = "flex";
+  divAñosContenedor.style.gap = "2mm";
+  divAñosContenedor.style.overflowX = "auto";
 
-  aÃ±osOrdenados.forEach(aÃ±o => {
-    const divAÃ±o = document.createElement("div");
-    divAÃ±o.className = `aÃ±o aÃ±o${aÃ±o}`;
+  añosOrdenados.forEach(año => {
+    const divAño = document.createElement("div");
+    divAño.className = `año año${año}`;
 
     const h2 = document.createElement("h2");
-    h2.textContent = `AÃO ${aÃ±o}`;
-    divAÃ±o.appendChild(h2);
+    h2.textContent = `AÑO ${año}`;
+    divAño.appendChild(h2);
 
-    const gridAÃ±o = document.createElement("div");
-    gridAÃ±o.className = "grid-aÃ±o";
-    gridAÃ±o.style.gap = "1mm";
+    const gridAño = document.createElement("div");
+    gridAño.className = "grid-año";
+    gridAño.style.gap = "1mm";
 
-    aÃ±os[aÃ±o]
+    años[año]
       .sort((a, b) => a.semestre - b.semestre)
       .forEach(grupo => {
         const divSemestre = document.createElement("div");
@@ -121,8 +134,8 @@ function renderMalla() {
           }
 
           const esMedInterna =
-            a.nombre.toLowerCase().includes("semiologÃ­a mÃ©dico quirÃºrgica") ||
-            a.nombre.toLowerCase().includes("integrado mÃ©dico-quirÃºrgico");
+            a.nombre.toLowerCase().includes("semiología médico quirúrgica") ||
+            a.nombre.toLowerCase().includes("integrado médico-quirúrgico");
 
           const esInternado =
             a.nombre.toLowerCase().includes("internado");
@@ -193,7 +206,7 @@ function renderMalla() {
 
               if (!nota || isNaN(nota) || nota < 1 || nota > 7) {
                 alert(
-                  "Debes ingresar una nota vÃ¡lida entre 1.0 y 7.0 antes de marcar como completado."
+                  "Debes ingresar una nota válida entre 1.0 y 7.0 antes de marcar como completado."
                 );
                 return;
               }
@@ -225,21 +238,21 @@ function renderMalla() {
 
           if (bloqueado) {
             div.title =
-              "Esta asignatura estÃ¡ bloqueada por prerrequisitos no cumplidos.";
+              "Esta asignatura está bloqueada por prerrequisitos no cumplidos.";
           }
 
           grid.appendChild(div);
         });
 
         divSemestre.appendChild(grid);
-        gridAÃ±o.appendChild(divSemestre);
+        gridAño.appendChild(divSemestre);
       });
 
-    divAÃ±o.appendChild(gridAÃ±o);
-    divAÃ±osContenedor.appendChild(divAÃ±o);
+    divAño.appendChild(gridAño);
+    divAñosContenedor.appendChild(divAño);
   });
 
-  container.appendChild(divAÃ±osContenedor);
+  container.appendChild(divAñosContenedor);
 
   if (!document.getElementById("promedio-general")) {
     const promedioDiv = document.createElement("div");
@@ -308,7 +321,7 @@ function actualizarAvance() {
 }
 
 function resetearMalla() {
-  if (confirm("Â¿EstÃ¡s segura que quieres resetear toda la malla?")) {
+  if (confirm("¿Estás segura que quieres resetear toda la malla?")) {
     asignaturas.forEach(a => {
       estados[a.id] = { completado: false, nota: "" };
     });
