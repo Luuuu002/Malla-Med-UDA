@@ -69,6 +69,18 @@ function renderMalla() {
     semestres[a.semestre].push(a);
   });
 
+  // Los semestres 11 a 14 corresponden a los internados
+  // y se muestran como una sola columna final.
+  const asignaturasInternado = [];
+  [11, 12, 13, 14].forEach(semestreInternado => {
+    asignaturasInternado.push(...(semestres[semestreInternado] || []));
+    delete semestres[semestreInternado];
+  });
+
+  if (asignaturasInternado.length > 0) {
+    semestres[11] = asignaturasInternado;
+  }
+
   const años = {};
 
   Object.keys(semestres).forEach(semStr => {
@@ -91,7 +103,7 @@ function renderMalla() {
     años[año].push({
       semestre: sem,
       asignaturas: semestres[sem],
-      nombre: `Semestre ${sem}`
+      nombre: sem === 11 ? "Semestres 11-14" : `Semestre ${sem}`
     });
   });
 
