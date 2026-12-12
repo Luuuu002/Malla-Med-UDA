@@ -1,215 +1,316 @@
-/* === Estilos generales === */
+/* === Base === */
+:root {
+  color-scheme: light;
+  --ink: #4a2d4d;
+  --muted: #76677a;
+  --pink: #e86fa8;
+  --purple: #8e5cc2;
+  --line: #ead7f7;
+  --paper: #fff;
+  --page: #fff7fb;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 body {
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  background-color: #fff4fa;
-  color: #4a002e;
-  padding: 6px;
   margin: 0;
+  padding: 20px clamp(12px, 3vw, 36px) 32px;
+  background: var(--page);
+  color: var(--ink);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  line-height: 1.45;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.encabezado {
+  max-width: 1000px;
+  margin: 0 auto 18px;
+  text-align: center;
 }
 
 h1 {
-  text-align: center;
-  color: #e86fa8;
-  margin-bottom: 10px;
-  font-size: 2em;
+  margin: 10px 0 4px;
+  color: var(--pink);
+  font-size: clamp(1.65rem, 4vw, 2.45rem);
+  line-height: 1.2;
 }
 
-h2, h3 {
-  color: #8e5cc2;
-  font-size: 1em;
+.encabezado p {
+  margin: 4px 0;
 }
 
-/* === Porcentaje de avance === */
+.universidad {
+  color: var(--purple);
+  font-weight: 700;
+}
+
+.creador {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+#reset-btn {
+  position: static;
+  z-index: auto;
+  display: block;
+  margin: 0 auto 14px;
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--pink);
+  color: #fff;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+#reset-btn:hover {
+  background: #d85c96;
+  transform: translateY(-1px);
+}
+
+#leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-width: 900px;
+  margin: 0 auto 18px;
+}
+
+.estado-leyenda {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: 0.82rem;
+}
+
+.estado-icono {
+  font-weight: 700;
+}
+
+.aprobado-leyenda { color: #9c3e68; }
+.cursando-leyenda { color: #176383; }
+.bloqueado-leyenda { color: #68479a; }
+.disponible-leyenda { color: #176383; }
+
 #avance {
+  margin: 0 auto 16px;
   text-align: center;
-  margin-bottom: 16px;
 }
 
 #avance h2 {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 6px;
-  color: #8e5cc2;
-  font-weight: bold;
-  font-size: 1em;
-  margin-bottom: 8px;
+  gap: 4px 8px;
+  margin: 0 0 9px;
+  color: var(--purple);
+  font-size: 1rem;
 }
 
 #porcentaje {
-  font-size: inherit;
-  font-weight: inherit;
   color: inherit;
+  font: inherit;
 }
 
-/* === Barra de progreso === */
 .barra {
-  width: 80%;
+  width: min(100%, 540px);
+  height: 16px;
   margin: 0 auto;
-  height: 20px;
-  background-color: #ead7f7;
-  border-radius: 10px;
   overflow: hidden;
+  border-radius: 999px;
+  background: #ead7f7;
 }
 
 .progreso {
+  width: 0;
   height: 100%;
-  background: linear-gradient(90deg, #f8bdd5, #cfefff);
-  width: 0%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #f8bdd5, #bde8fb);
   transition: width 0.4s ease-in-out;
 }
 
-/* === Botón Reset === */
-#reset-btn {
-  position: absolute;
-  top: 20px;
-  left: 20px;
-  background-color: #e86fa8;
-  color: white;
-  border: none;
-  padding: 8px 16px;
-  font-size: 1em;
-  cursor: pointer;
-  border-radius: 8px;
-  z-index: 999;
+#resumen-academico {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 10px;
+  max-width: 900px;
+  margin: 0 auto 24px;
 }
 
-#reset-btn:hover {
-  background-color: #d85c96;
-}
-
-/* === Contenedor de malla === */
-#malla-container {
-  max-width: 1000px;
-  margin: 0 auto;
-}
-
-/* === Año académico === */
-.año {
-  margin-bottom: 14px;
-}
-
-.año > h2 {
-  margin-bottom: 6px;
-  color: #8e5cc2;
-  font-weight: bold;
-  font-size: 0.75em;
-  text-align: center;
-}
-
-/* === Grid horizontal de semestres === */
-.grid-año {
-  display: flex;
-  flex-direction: row;
-  gap: 4px;
-  overflow-x: auto;
-  flex-wrap: nowrap;
-}
-
-/* === Semestre === */
-.semestre {
-  background-color: #fdf1ff;
-  border: 1px solid #ead7f7;
-  border-radius: 10px;
-  padding: 5px;
-  box-shadow: 0 2px 6px rgba(120, 80, 160, 0.08);
-  min-width: 102px;
-  max-width: 111px;
-  flex-shrink: 0;
-}
-
-.semestre > h3 {
-  font-size: 0.58em;
-  margin: 2px 0 4px;
-  text-align: center;
-  color: #8e5cc2;
-}
-
-/* === Grid de asignaturas === */
-.grid-asignaturas {
+.dato-resumen {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 3px;
-}
-
-/* === Asignaturas base === */
-.asignatura {
-  background-color: #ffffff;
-  border: 1px solid #f2cde2;
-  color: #4a002e;
-  padding: 4px;
-  border-radius: 8px;
-  position: relative;
-  box-shadow: 0 1px 3px rgba(120, 80, 160, 0.10);
-  transition: all 0.25s ease;
-  font-size: 0.6em;
+  padding: 12px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  box-shadow: 0 2px 8px rgba(120, 80, 160, 0.05);
   text-align: center;
-  white-space: normal;
-  line-height: 1.1em;
-  word-break: break-word;
-  width: 88px;
-  height: 49px;
-  cursor: pointer;
 }
 
-.asignatura:hover {
-  transform: scale(1.03);
+.dato-titulo {
+  color: var(--muted);
+  font-size: 0.78rem;
 }
 
-/* Reducción para 1º a 5º año */
-.año:not(.año6):not(.año7) .asignatura:not(.med-interna) {
-  width: 88px;
-  height: 49px;
-  font-size: 0.54em;
-  padding: 4px;
+.dato-resumen > span:last-child {
+  color: var(--purple);
+  font-size: 1.15rem;
+  font-weight: 700;
 }
 
-/* Ajuste años 6 y 7 */
+#malla-container {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+#mensaje-carga,
+#mensaje-error {
+  padding: 16px;
+  text-align: center;
+}
+
+/* The curriculum is stacked by year; semester cards flow into responsive columns. */
+#malla-container > div:first-child {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px !important;
+  overflow: visible !important;
+}
+
+.año {
+  min-width: 0;
+  margin: 0;
+  padding: clamp(12px, 2vw, 20px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 3px 12px rgba(120, 80, 160, 0.06);
+}
+
+.año > h2 {
+  margin: 0 0 12px;
+  color: var(--purple);
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-align: left;
+}
+
+.grid-año {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  align-items: stretch;
+  gap: 12px !important;
+  overflow: visible !important;
+}
+
+.semestre,
 .año.año6 .semestre,
 .año.año7 .semestre {
-  min-width: 92px;
-  max-width: 96px;
-  min-height: 300px;
+  display: flex;
+  min-width: 0;
+  max-width: none;
+  min-height: 0;
+  flex-direction: column;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fffaff;
+  box-shadow: none;
 }
 
+.semestre > h3 {
+  margin: 0 0 10px;
+  color: var(--purple);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.grid-asignaturas {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+#malla-container .asignatura,
+.año:not(.año6):not(.año7) .asignatura:not(.med-interna),
 .año.año6 .asignatura,
 .año.año7 .asignatura {
-  width: 84px !important;
-  min-height: auto;
-  font-size: 0.53em;
-  white-space: normal;
-  line-height: 1.2;
-  word-break: break-word;
+  position: relative;
   display: flex;
+  width: 100% !important;
+  min-width: 0;
+  height: auto;
+  min-height: 78px;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  margin-left: -0.5mm;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  line-height: 1.3;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  cursor: pointer;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
 }
 
-/* Título */
+#malla-container .asignatura:hover {
+  z-index: 1;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(120, 80, 160, 0.14);
+}
+
+#malla-container .asignatura.bloqueado:hover {
+  transform: none;
+  box-shadow: 0 1px 3px rgba(120, 80, 160, 0.1);
+}
+
 .asignatura h4 {
   margin: 0;
-  font-size: 1em;
-  white-space: normal;
-  line-height: 1.1em;
-  word-break: break-word;
+  font-size: 0.9rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 
 .asignatura small {
   display: block;
-  font-size: 0.7em;
-  color: #6b557a;
-  margin-top: 1px;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.25;
 }
 
-/* === Estados === */
-
-/* Aprobado = rosado */
 .asignatura.completado {
-  background-color: #f8bdd5;
   border-color: #e67ca8;
+  background: #f8d4e3;
   color: #4a002e;
   opacity: 1;
   cursor: default;
@@ -217,130 +318,134 @@ h2, h3 {
 
 .asignatura.completado h4 {
   text-decoration: line-through;
+  text-decoration-thickness: 1px;
 }
 
-/* Cursando = celeste */
 .asignatura.cursando {
-  background-color: #cfefff;
   border-color: #7cc6f4;
+  background: #cfefff;
   color: #00384d;
 }
 
-/* Disponible = celeste claro */
 .asignatura.disponible {
-  background-color: #eefaff;
-  border-color: #7cc6f4;
-  color: #00384d;
+  border-color: #a7dcef;
+  background: #f0fbff;
+  color: #174b60;
 }
 
-/* Bloqueado = morado */
 .asignatura.bloqueado {
-  background-color: #e3d6f8;
-  border-color: #b79bea;
+  border-color: #c7b1e6;
+  background: #eee7f8;
   color: #4b2478;
-  opacity: 0.75;
+  opacity: 0.82;
   cursor: not-allowed;
 }
 
-.asignatura.bloqueado:hover {
-  transform: none;
+#malla-container .asignatura.med-interna {
+  min-height: 92px;
+  margin: 0;
 }
 
-/* === Input nota === */
-.nota {
-  width: 100%;
-  padding: 4px;
-  box-sizing: border-box;
-  border: 1px solid #d9b6ea;
-  border-radius: 4px;
-  font-size: 0.8em;
-  background-color: #fff;
-  color: #4a002e;
+#malla-container .asignatura.internado {
+  min-height: 126px;
 }
 
-/* === Nota mostrada === */
-.nota-mostrada {
-  font-size: 0.7em;
-  color: #4a002e;
-  margin-top: 3px;
-}
-
-/* === Botón invisible de nota === */
-.nota-button {
-  position: absolute;
-  bottom: 4px;
-  right: 4px;
-  width: 14px;
-  height: 14px;
-  background-color: transparent;
-  cursor: pointer;
-  border-radius: 50%;
-}
-
-/* === Mostrar/ocultar nota === */
 .nota-section {
   display: none;
+  width: 100%;
+  margin-top: 8px;
 }
 
 .asignatura.mostrar-nota .nota-section {
   display: block;
 }
 
-/* === Medicina Interna === */
-.asignatura.med-interna {
-  width: 206px !important;
-  min-height: auto;
-  margin: auto;
-  margin-left: 2mm;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  font-size: 0.53em;
-  white-space: normal;
-  line-height: 1.2;
-  word-break: break-word;
+.nota {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 8px;
+  border: 1px solid #d9b6ea;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 0.85rem;
 }
 
-/* === Internados === */
-.asignatura.internado {
-  width: 84px !important;
-  min-height: 148px;
-  font-size: 0.53em;
-  white-space: normal;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  word-break: break-word;
-  line-height: 1.2;
+.nota-mostrada {
+  margin: 5px 0 0;
+  color: var(--ink);
+  font-size: 0.78rem;
 }
 
-/* === Promedio general === */
+.nota-button {
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  width: 16px;
+  height: 16px;
+  border: 1px solid rgba(74, 45, 77, 0.3);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+}
+
+.asignatura :focus-visible,
+#reset-btn:focus-visible,
+.nota:focus-visible {
+  outline: 3px solid #7cc6f4;
+  outline-offset: 2px;
+}
+
 #promedio-general {
-  text-align: center;
   margin-top: 20px;
-  font-size: 0.85em;
-  font-weight: bold;
-  color: #8e5cc2;
+  color: var(--purple);
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-align: center;
 }
 
-/* === Footer === */
 #footer {
+  margin-top: 24px;
+  color: var(--muted);
+  font-size: 0.82rem;
   text-align: center;
-  margin-top: 14px;
-  font-size: 0.75em;
-  color: #8b7a9b;
 }
 
 #footer h3 {
   margin: 0;
-  font-size: 1.1em;
-  color: #e86fa8;
+  color: var(--pink);
+  font-size: 1rem;
 }
 
-/* === Centrado años 6 y 7 === */
-.año.año6 .grid-año,
-.año.año7 .grid-año {
-  justify-content: center;
+#footer p {
+  margin: 4px 0;
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: 14px 12px 24px;
+  }
+
+  .año {
+    padding: 12px;
+  }
+
+  .grid-año {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .semestre,
+  .año.año6 .semestre,
+  .año.año7 .semestre {
+    padding: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }
