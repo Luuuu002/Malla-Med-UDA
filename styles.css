@@ -1,13 +1,14 @@
 /* === Base === */
 :root {
   color-scheme: light;
-  --ink: #4a2d4d;
-  --muted: #76677a;
+  --ink: #3f2b4d;
+  --muted: #6e637a;
   --pink: #e86fa8;
+  --sky: #5eb5e8;
   --purple: #8e5cc2;
-  --line: #ead7f7;
-  --paper: #fff;
-  --page: #fff7fb;
+  --line: #e4d6f5;
+  --paper: #ffffff;
+  --page: linear-gradient(180deg, #fff7fb 0%, #f6fbff 52%, #faf6ff 100%);
 }
 
 *,
@@ -23,6 +24,7 @@ body {
   color: var(--ink);
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   line-height: 1.45;
+  min-height: 100vh;
 }
 
 button,
@@ -38,7 +40,10 @@ input {
 
 h1 {
   margin: 10px 0 4px;
-  color: var(--pink);
+  background: linear-gradient(90deg, var(--pink) 0%, var(--purple) 52%, var(--sky) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
   font-size: clamp(1.65rem, 4vw, 2.45rem);
   line-height: 1.2;
 }
@@ -62,19 +67,20 @@ h1 {
   z-index: auto;
   display: block;
   margin: 0 auto 14px;
-  padding: 9px 16px;
+  padding: 9px 18px;
   border: 0;
   border-radius: 999px;
-  background: var(--pink);
+  background: linear-gradient(90deg, var(--pink), var(--purple));
   color: #fff;
   font-size: 0.92rem;
   font-weight: 700;
   cursor: pointer;
-  transition: background-color 0.2s ease, transform 0.2s ease;
+  box-shadow: 0 3px 10px rgba(142, 92, 194, 0.22);
+  transition: filter 0.2s ease, transform 0.2s ease;
 }
 
 #reset-btn:hover {
-  background: #d85c96;
+  filter: brightness(0.95);
   transform: translateY(-1px);
 }
 
@@ -91,21 +97,41 @@ h1 {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 11px;
+  padding: 6px 12px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--paper);
   font-size: 0.82rem;
+  font-weight: 600;
 }
 
 .estado-icono {
   font-weight: 700;
 }
 
-.aprobado-leyenda { color: #9c3e68; }
-.cursando-leyenda { color: #176383; }
-.bloqueado-leyenda { color: #68479a; }
-.disponible-leyenda { color: #176383; }
+.aprobado-leyenda {
+  border-color: #e67ca8;
+  background: #fdf0f6;
+  color: #9c3e68;
+}
+
+.cursando-leyenda {
+  border-color: #7cc6f4;
+  background: #eef9ff;
+  color: #176383;
+}
+
+.disponible-leyenda {
+  border-color: #a7dcef;
+  background: #f5fcff;
+  color: #1d6b8a;
+}
+
+.bloqueado-leyenda {
+  border-color: #c7b1e6;
+  background: #f6f1fc;
+  color: #68479a;
+}
 
 #avance {
   margin: 0 auto 16px;
@@ -124,8 +150,8 @@ h1 {
 }
 
 #porcentaje {
-  color: inherit;
-  font: inherit;
+  color: var(--pink);
+  font-weight: 800;
 }
 
 .barra {
@@ -133,15 +159,16 @@ h1 {
   height: 16px;
   margin: 0 auto;
   overflow: hidden;
+  border: 1px solid #dfd0f2;
   border-radius: 999px;
-  background: #ead7f7;
+  background: #efe7fa;
 }
 
 .progreso {
   width: 0;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #f8bdd5, #bde8fb);
+  background: linear-gradient(90deg, #f49ac2 0%, #b794e6 52%, #7cc6f4 100%);
   transition: width 0.4s ease-in-out;
 }
 
@@ -162,8 +189,20 @@ h1 {
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--paper);
-  box-shadow: 0 2px 8px rgba(120, 80, 160, 0.05);
+  box-shadow: 0 2px 8px rgba(120, 80, 160, 0.06);
   text-align: center;
+}
+
+.dato-resumen:nth-child(3n + 1) {
+  border-top: 3px solid var(--pink);
+}
+
+.dato-resumen:nth-child(3n + 2) {
+  border-top: 3px solid var(--sky);
+}
+
+.dato-resumen:nth-child(3n + 3) {
+  border-top: 3px solid var(--purple);
 }
 
 .dato-titulo {
@@ -210,18 +249,42 @@ h1 {
   padding: 8px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.78);
-  box-shadow: 0 3px 12px rgba(120, 80, 160, 0.06);
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 3px 12px rgba(120, 80, 160, 0.07);
   scroll-snap-align: start;
+}
+
+/* Alternancia armónica rosado / celeste / morado por año */
+.año:nth-child(3n + 1) {
+  border-top: 3px solid var(--pink);
+}
+
+.año:nth-child(3n + 2) {
+  border-top: 3px solid var(--sky);
+}
+
+.año:nth-child(3n + 3) {
+  border-top: 3px solid var(--purple);
 }
 
 .año > h2 {
   margin: 0 0 8px;
-  color: var(--purple);
   font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: 0.04em;
   text-align: center;
+}
+
+.año:nth-child(3n + 1) > h2 {
+  color: #c94c87;
+}
+
+.año:nth-child(3n + 2) > h2 {
+  color: #2686bd;
+}
+
+.año:nth-child(3n + 3) > h2 {
+  color: var(--purple);
 }
 
 .grid-año {
@@ -242,9 +305,9 @@ h1 {
   min-height: 0;
   flex-direction: column;
   padding: 6px;
-  border: 1px solid var(--line);
+  border: 1px solid #e6dbf5;
   border-radius: 10px;
-  background: #fffaff;
+  background: #fcfaff;
   box-shadow: none;
 }
 
@@ -282,6 +345,7 @@ h1 {
   align-items: center;
   margin: 0;
   padding: 7px 8px;
+  border: 1px solid transparent;
   border-radius: 8px;
   font-size: 0.72rem;
   line-height: 1.18;
@@ -319,6 +383,7 @@ h1 {
   line-height: 1.25;
 }
 
+/* === Estados con misma intensidad pastel: Rosado / Celeste / Morado === */
 .asignatura.completado {
   border-color: #e67ca8;
   background: #f8d4e3;
@@ -339,16 +404,16 @@ h1 {
 }
 
 .asignatura.disponible {
-  border-color: #a7dcef;
-  background: #f0fbff;
-  color: #174b60;
+  border-color: #9ad8f5;
+  background: #e9f7ff;
+  color: #144d66;
 }
 
 .asignatura.bloqueado {
   border-color: #c7b1e6;
   background: #eee7f8;
   color: #4b2478;
-  opacity: 0.82;
+  opacity: 0.88;
   cursor: not-allowed;
 }
 
@@ -375,7 +440,7 @@ h1 {
   width: 100%;
   min-height: 36px;
   padding: 6px 8px;
-  border: 1px solid #d9b6ea;
+  border: 1px solid #c7b1e6;
   border-radius: 6px;
   background: #fff;
   color: var(--ink);
@@ -386,6 +451,7 @@ h1 {
   margin: 5px 0 0;
   color: var(--ink);
   font-size: 0.78rem;
+  font-weight: 700;
 }
 
 .nota-button {
@@ -396,7 +462,7 @@ h1 {
   height: 16px;
   border: 1px solid rgba(74, 45, 77, 0.3);
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.78);
   cursor: pointer;
 }
 
@@ -424,7 +490,10 @@ h1 {
 
 #footer h3 {
   margin: 0;
-  color: var(--pink);
+  background: linear-gradient(90deg, var(--pink), var(--purple), var(--sky));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
   font-size: 1rem;
 }
 
