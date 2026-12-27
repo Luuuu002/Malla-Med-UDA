@@ -1,8 +1,13 @@
 let asignaturas = [];
 let estados = {};
+let usuarioActual = null;
+let guardandoEnNube = false;
+
+const STORAGE_KEY = "estadoMallaUDA";
+const FIRESTORE_COLLECTION = "usuariosUDA";
 
 // Cargar datos desde data.json
-fetch('data.json')
+fetch("data.json")
   .then(res => {
     if (!res.ok) {
       throw new Error(`No se pudo cargar data.json (${res.status})`);
@@ -10,9 +15,10 @@ fetch('data.json')
     return res.json();
   })
   .then(data => {
-    asignaturas = data.asignaturas;
+    asignaturas = Array.isArray(data.asignaturas) ? data.asignaturas : [];
     cargarEstadosGuardados();
     renderMalla();
+    inicializarFirebaseSiExiste();
   })
   .catch(error => {
     console.error(error);
@@ -23,40 +29,124 @@ fetch('data.json')
     }
   });
 
-function cargarEstadosGuardados() {
-  try {
-    const guardado = localStorage.getItem("estadoMalla");
-    estados = guardado ? JSON.parse(guardado) : {};
-  } catch (error) {
-    console.warn("No se pudo leer el progreso guardado.", error);
-    estados = {};
-  }
-
-  if (!estados || typeof estados !== "object" || Array.isArray(estados)) {
-    estados = {};
-  }
-
-  if (Object.keys(estados).length === 0) {
-    asignaturas.forEach(a => {
-      estados[a.id] = { completado: false, nota: "" };
+function normalizarMapaEstados(raw) {
+  const limpio = {};
+  if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+    Object.keys(raw).forEach(id => {
+      const item = raw[id] || {};
+      limpio[id] = {
+        completado: !!item.completado,
+        nota: item.nota != null ? String(item.nota) : ""
+      };
     });
   }
 
-  // Agrega estado a ramos nuevos sin borrar el progreso existente.
   asignaturas.forEach(a => {
-    if (!estados[a.id]) {
-      estados[a.id] = { completado: false, nota: "" };
+    if (!limpio[a.id]) {
+      limpio[a.id] = { completado: false, nota: "" };
+    }
+  });
+
+  return limpio;
+}
+
+function cargarEstadosGuardados() {
+  try {
+    const guardado = localStorage.getItem(STORAGE_KEY);
+    const parsed = guardado ? JSON.parse(guardado) : {};
+    estados = normalizarMapaEstados(parsed);
+  } catch (error) {
+    console.warn("No se pudo leer el progreso guardado.", error);
+    estados = normalizarMapaEstados({});
+  }
+}
+
+function guardarEstadoLocal() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(estados));
+}
+
+async function guardarEstado(syncNube = true) {
+  guardarEstadoLocal();
+  actualizarAvance();
+
+  if (!syncNube || !usuarioActual) return;
+
+  const puente = window.MallaFirebase;
+  if (!puente || typeof puente.guardarProgreso !== "function") return;
+
+  try {
+    guardandoEnNube = true;
+    await puente.guardarProgreso(FIRESTORE_COLLECTION, usuarioActual.uid, {
+      estados,
+      actualizadoEn: Date.now()
+    });
+  } catch (error) {
+    console.warn("No se pudo sincronizar con Firestore.", error);
+  } finally {
+    guardandoEnNube = false;
+  }
+}
+
+function inicializarFirebaseSiExiste() {
+  const puente = window.MallaFirebase;
+  if (!puente || typeof puente.onAuthChange !== "function") return;
+
+  puente.onAuthChange(async user => {
+    usuarioActual = user || null;
+    actualizarVisibilidadSesion();
+
+    if (!usuarioActual) {
+      return;
+    }
+
+    try {
+      const docData = await puente.obtenerProgreso(
+        FIRESTORE_COLLECTION,
+        usuarioActual.uid
+      );
+
+      if (docData && docData.estados) {
+        estados = normalizarMapaEstados(docData.estados);
+        guardarEstadoLocal();
+      } else {
+        // Migra el progreso local previo si el usuario aún no tiene documento en Firestore.
+        await puente.guardarProgreso(FIRESTORE_COLLECTION, usuarioActual.uid, {
+          estados,
+          actualizadoEn: Date.now()
+        });
+      }
+
+      renderMalla();
+    } catch (error) {
+      console.warn("Error al cargar progreso desde Firestore.", error);
     }
   });
 }
 
-function guardarEstado() {
-  localStorage.setItem("estadoMalla", JSON.stringify(estados));
-  actualizarAvance();
+function actualizarVisibilidadSesion() {
+  const gate = document.getElementById("auth-gate");
+  const app = document.getElementById("app-content");
+  const correoSpan = document.getElementById("usuario-correo");
+
+  if (correoSpan) {
+    correoSpan.textContent = usuarioActual ? usuarioActual.email || "" : "";
+  }
+
+  if (gate && app) {
+    const exigirLogin = gate.dataset.exigirLogin === "true";
+    if (exigirLogin) {
+      gate.style.display = usuarioActual ? "none" : "flex";
+      app.style.display = usuarioActual ? "block" : "none";
+    } else {
+      gate.style.display = "none";
+      app.style.display = "block";
+    }
+  }
 }
 
 function renderMalla() {
   const container = document.getElementById("malla-container");
+  if (!container) return;
   container.innerHTML = "";
 
   const semestres = {};
@@ -132,12 +222,13 @@ function renderMalla() {
             claseAsignatura += " disponible";
           }
 
+          const nombreLower = String(a.nombre || "").toLowerCase();
           const esMedInterna =
-            a.nombre.toLowerCase().includes("semiología médico quirúrgica") ||
-            a.nombre.toLowerCase().includes("integrado médico-quirúrgico");
+            nombreLower.includes("semiología médico quirúrgica") ||
+            nombreLower.includes("integrado médico-quirúrgico") ||
+            nombreLower.includes("medicina interna");
 
-          const esInternado =
-            a.nombre.toLowerCase().includes("internado");
+          const esInternado = nombreLower.includes("internado");
 
           if (esMedInterna) {
             claseAsignatura += " med-interna";
@@ -151,19 +242,23 @@ function renderMalla() {
           div.id = `asignatura-${a.id}`;
           div.dataset.creditos = a.creditos || 0;
 
+          const notaActual = estados[a.id]?.nota || "";
+
           div.innerHTML = `
             <h4>${a.nombre}</h4>
-            <small>${a.area}</small>
-            ${a.creditos ? `<small>${a.creditos} SCT</small>` : ''}
-            ${completado && estados[a.id]?.nota
-              ? `<p class="nota-mostrada">Nota: <strong>${estados[a.id].nota}</strong></p>`
-              : ''}
+            <small>${a.area || ""}</small>
+            ${a.creditos ? `<small>${a.creditos} SCT</small>` : ""}
+            ${
+              completado && notaActual
+                ? `<p class="nota-mostrada"><strong>${notaActual}</strong></p>`
+                : ""
+            }
             <div class="nota-section">
               <input
                 class="nota"
                 type="text"
                 placeholder="Ingresa tu nota"
-                value="${estados[a.id]?.nota || ''}"
+                value="${String(notaActual).replace(/"/g, "&quot;")}"
               >
             </div>
             <div
@@ -176,7 +271,7 @@ function renderMalla() {
             div.style.position = "relative";
             div.style.cursor = "pointer";
 
-            div.onclick = (e) => {
+            div.onclick = async e => {
               const rect = div.getBoundingClientRect();
               const clickX = e.clientX - rect.left;
               const clickY = e.clientY - rect.top;
@@ -194,7 +289,7 @@ function renderMalla() {
               // Permite desmarcar una asignatura aprobada.
               if (estados[a.id]?.completado) {
                 estados[a.id].completado = false;
-                guardarEstado();
+                await guardarEstado(true);
                 renderMalla();
                 return;
               }
@@ -211,33 +306,33 @@ function renderMalla() {
               }
 
               estados[a.id].completado = true;
-              guardarEstado();
+              await guardarEstado(true);
               renderMalla();
             };
 
             const botonNota = div.querySelector(".nota-button");
-
-            botonNota.onclick = (ev) => {
-              ev.stopPropagation();
-              div.classList.toggle("mostrar-nota");
-            };
+            if (botonNota) {
+              botonNota.onclick = ev => {
+                ev.stopPropagation();
+                div.classList.toggle("mostrar-nota");
+              };
+            }
 
             const inputNota = div.querySelector(".nota");
+            if (inputNota) {
+              inputNota.onclick = ev => {
+                ev.stopPropagation();
+              };
 
-            inputNota.onclick = (ev) => {
-              ev.stopPropagation();
-            };
+              const manejarNota = async ev => {
+                const valor = ev.target.value.trim().replace(",", ".");
+                estados[a.id].nota = valor;
+                await guardarEstado(true);
+              };
 
-            inputNota.onchange = (ev) => {
-              const valor = ev.target.value.trim().replace(",", ".");
-              estados[a.id].nota = valor;
-              guardarEstado();
-            };
-
-            inputNota.oninput = (ev) => {
-              estados[a.id].nota = ev.target.value.trim().replace(",", ".");
-              guardarEstado();
-            };
+              inputNota.onchange = manejarNota;
+              inputNota.oninput = manejarNota;
+            }
           }
 
           if (bloqueado) {
@@ -273,20 +368,19 @@ function tienePrerrequisitoNoCompletado(asignatura) {
     return false;
   }
 
-  if (typeof asignatura.prerrequisito === 'number') {
+  if (
+    typeof asignatura.prerrequisito === "number" ||
+    typeof asignatura.prerrequisito === "string"
+  ) {
     return !estados[asignatura.prerrequisito]?.completado;
   }
 
-  return asignatura.prerrequisito.some(
-    id => !estados[id]?.completado
-  );
+  return asignatura.prerrequisito.some(id => !estados[id]?.completado);
 }
 
 function actualizarAvance() {
   const total = asignaturas.length;
-  const completados = asignaturas.filter(
-    a => estados[a.id]?.completado
-  ).length;
+  const completados = asignaturas.filter(a => estados[a.id]?.completado).length;
 
   const contadorAprobadas = document.getElementById("ramos-aprobados");
   const contadorCursando = document.getElementById("ramos-cursando");
@@ -305,9 +399,7 @@ function actualizarAvance() {
     ).length;
   }
 
-  const aprobadas = asignaturas.filter(
-    a => estados[a.id]?.completado
-  );
+  const aprobadas = asignaturas.filter(a => estados[a.id]?.completado);
   const creditosAprobados = aprobadas.reduce(
     (sum, a) => sum + (Number(a.creditos) || 0),
     0
@@ -325,9 +417,7 @@ function actualizarAvance() {
     creditosTotalesElemento.textContent = creditosTotales;
   }
 
-  const porcentaje = total
-    ? Math.round((completados / total) * 100)
-    : 0;
+  const porcentaje = total ? Math.round((completados / total) * 100) : 0;
 
   const progreso = document.querySelector(".progreso");
   const porcentajeTexto = document.getElementById("porcentaje");
@@ -346,15 +436,12 @@ function actualizarAvance() {
 
   const notasValidas = asignaturas
     .filter(a => estados[a.id]?.completado)
-    .map(a =>
-      parseFloat(String(estados[a.id]?.nota || "").replace(",", "."))
-    )
+    .map(a => parseFloat(String(estados[a.id]?.nota || "").replace(",", ".")))
     .filter(n => !isNaN(n) && n >= 1 && n <= 7);
 
   const promedio = notasValidas.length
     ? (
-        notasValidas.reduce((sum, n) => sum + n, 0) /
-        notasValidas.length
+        notasValidas.reduce((sum, n) => sum + n, 0) / notasValidas.length
       ).toFixed(2)
     : "0.0";
 
@@ -365,13 +452,14 @@ function actualizarAvance() {
   }
 }
 
-function resetearMalla() {
+async function resetearMalla() {
   if (confirm("¿Estás segura que quieres resetear toda la malla?")) {
     asignaturas.forEach(a => {
       estados[a.id] = { completado: false, nota: "" };
     });
 
-    localStorage.removeItem("estadoMalla");
+    localStorage.removeItem(STORAGE_KEY);
+    await guardarEstado(true);
     renderMalla();
   }
 }
